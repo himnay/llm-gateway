@@ -12,7 +12,8 @@ visualise them in Grafana, including the importable dashboard shipped in this re
 
 ---
 
-## <span style="color:hsl(353,80%,58%)">1. What the app exposes</span>
+<a id="1-what-the-app-exposes"></a>
+## <span style="color:hsl(353,80%,58%)">1. <a name="h-01-what-the-app-exposes"><img src="images/icons/heading/PROMETHEUS_GRAFANA_SETUP/01-what-the-app-exposes.svg" height="36" align="middle" alt="What the app exposes"></a></span>
 
 The gateway uses **Spring Boot Actuator + Micrometer** with the Prometheus registry
 (`micrometer-registry-prometheus`). The following endpoints are exposed (see
@@ -53,7 +54,8 @@ management:
 
 ---
 
-## <span style="color:hsl(268,80%,58%)">2. Custom metrics reference</span>
+<a id="2-custom-metrics-reference"></a>
+## <span style="color:hsl(268,80%,58%)">2. <a name="h-02-custom-metrics-reference"><img src="images/icons/heading/PROMETHEUS_GRAFANA_SETUP/02-custom-metrics-reference.svg" height="36" align="middle" alt="Custom metrics reference"></a></span>
 
 These are emitted by `LlmMetricsService` and the `@Timed` annotation on the gateway
 facade. Use them to see **how many LLM calls go to each provider**, token usage, and
@@ -87,7 +89,8 @@ sum by (provider) (rate(llm_tokens_total{type="total"}[5m]))
 
 ---
 
-## <span style="color:hsl(45,80%,50%)">3. Run the stack</span>
+<a id="3-run-the-stack"></a>
+## <span style="color:hsl(45,80%,50%)">3. <a name="h-03-run-the-stack"><img src="images/icons/heading/PROMETHEUS_GRAFANA_SETUP/03-run-the-stack.svg" height="36" align="middle" alt="Run the stack"></a></span>
 
 Everything (Postgres, Redis, Prometheus, Grafana, Tempo, Loki) is defined in
 `docker-compose.yml`.
@@ -107,7 +110,8 @@ The app listens on `:8080`. Prometheus scrapes it via `host.docker.internal:8080
 
 ---
 
-## <span style="color:hsl(183,80%,58%)">4. Prometheus</span>
+<a id="4-prometheus"></a>
+## <span style="color:hsl(183,80%,58%)">4. <a name="h-04-prometheus"><img src="images/icons/heading/PROMETHEUS_GRAFANA_SETUP/04-prometheus.svg" height="36" align="middle" alt="Prometheus"></a></span>
 
 Config: `observability/prometheus.yml`
 
@@ -133,7 +137,8 @@ curl -X POST http://localhost:9090/-/reload
 
 ---
 
-## <span style="color:hsl(320,80%,58%)">5. Grafana</span>
+<a id="5-grafana"></a>
+## <span style="color:hsl(320,80%,58%)">5. <a name="h-05-grafana"><img src="images/icons/heading/PROMETHEUS_GRAFANA_SETUP/05-grafana.svg" height="36" align="middle" alt="Grafana"></a></span>
 
 URL: <http://localhost:3000>  •  default login: `admin` / `admin`
 
@@ -175,7 +180,8 @@ Use the **Provider** and **Application** template variables at the top to filter
 
 ---
 
-## <span style="color:hsl(288,80%,58%)">6. Troubleshooting</span>
+<a id="6-troubleshooting"></a>
+## <span style="color:hsl(288,80%,58%)">6. <a name="h-06-troubleshooting"><img src="images/icons/heading/PROMETHEUS_GRAFANA_SETUP/06-troubleshooting.svg" height="36" align="middle" alt="Troubleshooting"></a></span>
 
 | Symptom                   | Cause / Fix                                                                                                                 |
 |---------------------------|-----------------------------------------------------------------------------------------------------------------------------|

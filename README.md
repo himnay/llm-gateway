@@ -12,7 +12,8 @@ model catalog).
 ---
 
 
-## <span style="color:hsl(2,80%,58%)">Table of Contents</span>
+<a id="table-of-contents"></a>
+## <span style="color:hsl(2,80%,58%)"><a name="h-00-table-of-contents"><img src="images/icons/heading/README/00-table-of-contents.svg" height="36" align="middle" alt="Table of Contents"></a></span>
 
 1. 🏗️ [Architecture Overview](#architecture-overview)
 2. 🚪 [Gateway Architecture Deep Dive](#gateway-architecture-deep-dive)
@@ -41,7 +42,7 @@ model catalog).
 ---
 
 <a id="architecture-overview"></a>
-## <span style="color:hsl(139,80%,58%)">1. 🏗️ Architecture Overview</span>
+## <span style="color:hsl(139,80%,58%)">1. 🏗️ <a name="h-01-architecture-overview"><img src="images/icons/heading/README/01-architecture-overview.svg" height="36" align="middle" alt="Architecture Overview"></a></span>
 
 The job of an LLM gateway in one picture — authenticate the caller, rate-limit, route to one of several
 model back ends (with load balancing / failover), and meter usage and cost on the way; `llm-gateway-core`
@@ -111,7 +112,7 @@ Client
 ---
 
 <a id="gateway-architecture-deep-dive"></a>
-## <span style="color:hsl(277,80%,58%)">2. 🚪 Gateway Architecture Deep Dive</span>
+## <span style="color:hsl(277,80%,58%)">2. 🚪 <a name="h-02-gateway-architecture-deep-dive"><img src="images/icons/heading/README/02-gateway-architecture-deep-dive.svg" height="36" align="middle" alt="Gateway Architecture Deep Dive"></a></span>
 
 This section is a from-first-principles walkthrough of what this repository actually *is* —
 an **LLM gateway** (sometimes called an "AI proxy" or "LLM control plane") — and how its four
@@ -500,7 +501,7 @@ running an LLM gateway in the first place.
 ---
 
 <a id="design-patterns-gof"></a>
-## <span style="color:hsl(297,80%,58%)">3. 🏗️ Design Patterns (GoF)</span>
+## <span style="color:hsl(297,80%,58%)">3. 🏗️ <a name="h-03-design-patterns-gof"><img src="images/icons/heading/README/03-design-patterns-gof.svg" height="36" align="middle" alt="Design Patterns (GoF)"></a></span>
 
 The gateway is deliberately structured around Gang-of-Four patterns; each is applied where it
 removes real coupling, not for its own sake:
@@ -522,7 +523,7 @@ removes real coupling, not for its own sake:
 ---
 
 <a id="tech-stack"></a>
-## <span style="color:hsl(74,80%,58%)">4. 🧰 Tech Stack</span>
+## <span style="color:hsl(74,80%,58%)">4. 🧰 <a name="h-04-tech-stack"><img src="images/icons/heading/README/04-tech-stack.svg" height="36" align="middle" alt="Tech Stack"></a></span>
 
 | Layer           | Technology                                                           |
 |-----------------|----------------------------------------------------------------------|
@@ -542,7 +543,7 @@ removes real coupling, not for its own sake:
 ---
 
 <a id="features"></a>
-## <span style="color:hsl(212,80%,58%)">5. 🔹 Features</span>
+## <span style="color:hsl(212,80%,58%)">5. 🔹 <a name="h-05-features"><img src="images/icons/heading/README/05-features.svg" height="36" align="middle" alt="Features"></a></span>
 
 <ul>
 
@@ -576,7 +577,7 @@ removes real coupling, not for its own sake:
 ---
 
 <a id="prerequisites"></a>
-## <span style="color:hsl(349,80%,58%)">6. 🔹 Prerequisites</span>
+## <span style="color:hsl(349,80%,58%)">6. 🔹 <a name="h-06-prerequisites"><img src="images/icons/heading/README/06-prerequisites.svg" height="36" align="middle" alt="Prerequisites"></a></span>
 
 | Requirement       | Version |
 |-------------------|---------|
@@ -590,7 +591,7 @@ removes real coupling, not for its own sake:
 ---
 
 <a id="quick-start"></a>
-## <span style="color:hsl(127,80%,58%)">7. 🚀 Quick Start</span>
+## <span style="color:hsl(127,80%,58%)">7. 🚀 <a name="h-07-quick-start"><img src="images/icons/heading/README/07-quick-start.svg" height="36" align="middle" alt="Quick Start"></a></span>
 
 ### <span style="color:hsl(264,80%,58%)">1. Clone and set environment variables</span>
 
@@ -658,7 +659,7 @@ curl -X POST http://localhost:8080/llm/v1/query \
 ---
 
 <a id="docker-compose"></a>
-## <span style="color:hsl(94,80%,58%)">8. 🐳 Docker Compose</span>
+## <span style="color:hsl(94,80%,58%)">8. 🐳 <a name="h-08-docker-compose"><img src="images/icons/heading/README/08-docker-compose.svg" height="36" align="middle" alt="Docker Compose"></a></span>
 
 `docker-compose.yml` includes all infrastructure services:
 
@@ -685,7 +686,7 @@ docker compose up -d prometheus grafana tempo
 ---
 
 <a id="configuration-reference"></a>
-## <span style="color:hsl(232,80%,58%)">9. 📚 Configuration Reference</span>
+## <span style="color:hsl(232,80%,58%)">9. 📚 <a name="h-09-configuration-reference"><img src="images/icons/heading/README/09-configuration-reference.svg" height="36" align="middle" alt="Configuration Reference"></a></span>
 
 All values can be overridden via environment variables.
 
@@ -800,7 +801,7 @@ Sidecar-side knobs (set on the `guardrails` container in `docker-compose.yml`):
 | `LLM_SENSITIVE_DATA_REDACT_RESPONSE` | `true`                                        | Redact before returning to caller             |
 
 <a id="observability"></a>
-## <span style="color:hsl(304,80%,58%)">10. 📈 Observability</span>
+## <span style="color:hsl(304,80%,58%)">10. 📈 <a name="h-10-observability"><img src="images/icons/heading/README/10-observability.svg" height="36" align="middle" alt="Observability"></a></span>
 
 | Env Var                       | Default                 |
 |-------------------------------|-------------------------|
@@ -910,7 +911,7 @@ livenessProbe:
 ---
 
 <a id="security--keycloak--oauth2-authentication"></a>
-## <span style="color:hsl(187,80%,58%)">11. 🔐 Security — Keycloak / OAuth2 Authentication</span>
+## <span style="color:hsl(187,80%,58%)">11. 🔐 <a name="h-11-security-keycloak-oauth2-authentication"><img src="images/icons/heading/README/11-security-keycloak-oauth2-authentication.svg" height="36" align="middle" alt="Security — Keycloak / OAuth2 Authentication"></a></span>
 
 ### <span style="color:hsl(324,80%,58%)">How it works</span>
 
@@ -1022,7 +1023,7 @@ model, where any valid key could call anything). To restrict an endpoint to
 ---
 
 <a id="api-documentation"></a>
-## <span style="color:hsl(292,80%,58%)">12. 📚 API Documentation</span>
+## <span style="color:hsl(292,80%,58%)">12. 📚 <a name="h-12-api-documentation"><img src="images/icons/heading/README/12-api-documentation.svg" height="36" align="middle" alt="API Documentation"></a></span>
 
 Base URL: `http://localhost:8080/llm/v1`
 
@@ -1213,7 +1214,7 @@ Response includes `embedding` (float array), `dimensions`, `model`, and `provide
 ---
 
 <a id="prompt-template-system"></a>
-## <span style="color:hsl(279,80%,58%)">13. 🤖 Prompt Template System</span>
+## <span style="color:hsl(279,80%,58%)">13. 🤖 <a name="h-13-prompt-template-system"><img src="images/icons/heading/README/13-prompt-template-system.svg" height="36" align="middle" alt="Prompt Template System"></a></span>
 
 System prompts live in `.st` files under `llm-gateway-core/src/main/resources/prompts/`. Each provider has its own template.
 
@@ -1244,7 +1245,7 @@ System prompts live in `.st` files under `llm-gateway-core/src/main/resources/pr
 ---
 
 <a id="guardrail-chain"></a>
-## <span style="color:hsl(332,80%,58%)">14. 🔹 Guardrail Chain</span>
+## <span style="color:hsl(332,80%,58%)">14. 🔹 <a name="h-14-guardrail-chain"><img src="images/icons/heading/README/14-guardrail-chain.svg" height="36" align="middle" alt="Guardrail Chain"></a></span>
 
 Guardrails run at **two levels**:
 
@@ -1357,7 +1358,7 @@ llm:
 ---
 
 <a id="guardrails-service-langserve-sidecar"></a>
-## <span style="color:hsl(300,80%,58%)">15. 🔹 Guardrails Service (LangServe sidecar)</span>
+## <span style="color:hsl(300,80%,58%)">15. 🔹 <a name="h-15-guardrails-service-langserve-sidecar"><img src="images/icons/heading/README/15-guardrails-service-langserve-sidecar.svg" height="36" align="middle" alt="Guardrails Service (LangServe sidecar)"></a></span>
 
 A FastAPI + **LangServe** service in `guardrails-service/`, built on the official
 **`langchain/langchain`** Docker image, that the gateway consults over REST **before
@@ -1443,7 +1444,7 @@ depends on the sidecar.
 ---
 
 <a id="feature-flags"></a>
-## <span style="color:hsl(352,80%,58%)">16. 🚩 Feature Flags</span>
+## <span style="color:hsl(352,80%,58%)">16. 🚩 <a name="h-16-feature-flags"><img src="images/icons/heading/README/16-feature-flags.svg" height="36" align="middle" alt="Feature Flags"></a></span>
 
 Runtime feature flags under `app.features.*` allow individual gateway capabilities to be toggled without a code change or redeployment. Each flag has a matching environment variable.
 
@@ -1459,7 +1460,7 @@ Runtime feature flags under `app.features.*` allow individual gateway capabiliti
 ---
 
 <a id="project-structure"></a>
-## <span style="color:hsl(130,80%,58%)">17. 🏗️ Project Structure</span>
+## <span style="color:hsl(130,80%,58%)">17. 🏗️ <a name="h-17-project-structure"><img src="images/icons/heading/README/17-project-structure.svg" height="36" align="middle" alt="Project Structure"></a></span>
 
 A multi-module Maven reactor — the root `pom.xml` is a thin aggregator (`packaging=pom`); all
 code lives in the child modules below.
@@ -1546,7 +1547,7 @@ PROMETHEUS_GRAFANA_SETUP.md               Prometheus + Grafana setup guide
 ---
 
 <a id="insomnia-collection"></a>
-## <span style="color:hsl(267,80%,58%)">18. 🤝 Insomnia Collection</span>
+## <span style="color:hsl(267,80%,58%)">18. 🤝 <a name="h-18-insomnia-collection"><img src="images/icons/heading/README/18-insomnia-collection.svg" height="36" align="middle" alt="Insomnia Collection"></a></span>
 
 Import `insomnia-collection.json` into Insomnia to get all endpoints pre-configured.
 
@@ -1581,7 +1582,7 @@ Import `insomnia-collection.json` into Insomnia to get all endpoints pre-configu
 ---
 
 <a id="provider-api-details"></a>
-## <span style="color:hsl(45,80%,58%)">19. 🤖 Provider API Details</span>
+## <span style="color:hsl(45,80%,58%)">19. 🤖 <a name="h-19-provider-api-details"><img src="images/icons/heading/README/19-provider-api-details.svg" height="36" align="middle" alt="Provider API Details"></a></span>
 
 ### <span style="color:hsl(182,80%,58%)">OpenAI / Anthropic / Ollama</span>
 Implemented via Spring AI `ChatClient` — full guardrail chain, chat memory, streaming, structured output, tool calling.
@@ -1604,7 +1605,7 @@ Uses the HuggingFace Serverless Inference API with its OpenAI-compatible endpoin
 ---
 
 <a id="llm-openrouter-module"></a>
-## <span style="color:hsl(12,80%,58%)">20. 🤖 llm-openrouter Module</span>
+## <span style="color:hsl(12,80%,58%)">20. 🤖 <a name="h-20-llm-openrouter-module"><img src="images/icons/heading/README/20-llm-openrouter-module.svg" height="36" align="middle" alt="llm-openrouter Module"></a></span>
 
 A separate, independently runnable module (port `8085`) that talks to
 [OpenRouter](https://openrouter.ai) — a single API that routes to many vendors' models, addressed
@@ -1660,7 +1661,7 @@ can rate-limit or time out, same reasoning as `llm-gateway-core`'s per-provider 
 ---
 
 <a id="building"></a>
-## <span style="color:hsl(202,80%,58%)">21. 🔨 Building</span>
+## <span style="color:hsl(202,80%,58%)">21. 🔨 <a name="h-21-building"><img src="images/icons/heading/README/21-building.svg" height="36" align="middle" alt="Building"></a></span>
 
 `mvn` at the repo root builds the whole reactor (both modules). Target one module with `-pl`:
 
@@ -1738,7 +1739,7 @@ Maven repository — pass it in via the `maven_settings` BuildKit secret, not ba
 ---
 
 <a id="technology-deep-dive"></a>
-## <span style="color:hsl(32,80%,58%)">22. 🧰 Technology Deep Dive</span>
+## <span style="color:hsl(32,80%,58%)">22. 🧰 <a name="h-22-technology-deep-dive"><img src="images/icons/heading/README/22-technology-deep-dive.svg" height="36" align="middle" alt="Technology Deep Dive"></a></span>
 
 A plain-English explanation of every technology in this repo — what it is and exactly how this project uses it.
 
@@ -1951,7 +1952,7 @@ LLM Gateway  →  OTLP/HTTP :4318  →  Tempo :3200  →  Grafana (flame graph /
 
 
 <a id="changelog--runtime-migration-notes"></a>
-## <span style="color:hsl(125,80%,58%)">23. 📋 Changelog & Runtime Migration Notes</span>
+## <span style="color:hsl(125,80%,58%)">23. 📋 <a name="h-23-changelog-runtime-migration-notes"><img src="images/icons/heading/README/23-changelog-runtime-migration-notes.svg" height="36" align="middle" alt="Changelog &amp; Runtime Migration Notes"></a></span>
 
 ### <span style="color:hsl(262,80%,58%)">What's New (v2.4)</span>
 
