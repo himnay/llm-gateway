@@ -530,7 +530,7 @@ removes real coupling, not for its own sake:
 | Runtime         | Java 27, Spring Boot 4.1.2                                           |
 | Web             | Spring WebFlux (reactive, non-blocking)                              |
 | Security        | Spring Security WebFlux + PostgreSQL API key table                   |
-| LLM Integration | Spring AI 2.0.1                                                      |
+| LLM Integration | Spring AI 2.0.2                                                      |
 | LLM Providers   | OpenAI, Anthropic Claude, Ollama, Google Gemini, Cohere, HuggingFace |
 | Guardrails      | In-process chain + LangChain/FastAPI sidecar (REST, Docker)          |
 | Cache + Memory  | Redis (Spring Data Redis / Lettuce)                                  |
@@ -2029,18 +2029,14 @@ Security, correctness, and feature improvements:
 
 ---
 
-### <span style="color:hsl(92,80%,58%)">Runtime Migration: Java 21 → 25, Spring AI → 2.0.0</span>
+### <span style="color:hsl(92,80%,58%)">Runtime: Java 27, Spring AI 2.0.2</span>
 
-This service now targets **Java 25** and **Spring AI 2.0.1** (up from Java 21 and Spring AI 2.0.0-M8), inherited from the shared `super-pom` / `llm-bom` chain — no module-level `java.version`, `maven.compiler.release`, or `spring-ai.version` override exists in this repo's `pom.xml`, so the bump required no POM edits here. The CI workflow (`.github/workflows/ci.yml`) was updated to provision JDK 25 via `actions/setup-java@v4` (it previously pinned JDK 21).
-
-**Verified in this environment** (JDK 25, Docker available):
+Both versions come from `super-pom` 1.2.2 / `learning-bom` 3.1.1; this repo overrides neither. CI and the Dockerfiles use JDK 27.
 
 <ul>
 
-- `mvn -o compile` — succeeds under Azul Zulu 25.0.3.
-- `mvn clean test` with a real Docker daemon — **33 tests run / 0 skipped**. 22 pass cleanly. The 11 `LlmGatewayIntegrationTest` cases (now actually exercising real Testcontainers-backed Postgres 18 and Redis containers instead of being skipped) fail, but root-caused to the same pre-existing gap described below (`RemoteGuardrailClient` needs a `Tracer` bean that nothing in the codebase provides) — not a Docker- or migration-related regression. Fixed one genuine, Docker-surfaced bug along the way: Spring Boot's R2DBC Testcontainers service-connection factory (`PostgresR2dbcDatabaseContainerConnectionDetailsFactory`) needs `org.testcontainers:r2dbc` on the classpath, which was missing from `pom.xml` — only the JDBC-flavored `org.testcontainers:postgresql` module was declared. Added the `org.testcontainers:r2dbc` test dependency; this alone fixed the `NoClassDefFoundError: org/testcontainers/r2dbc/R2DBCDatabaseContainer` failure that previously prevented the R2DBC connection factory from initializing against the real container.
-- `docker compose up -d postgres redis` + `mvn spring-boot:run` — real boot attempted against live Postgres/Redis containers. Boot proceeds well past R2DBC/Redis repository scanning and bean creation, then fails at the same `UnsatisfiedDependencyException: ... required a bean of type 'io.micrometer.tracing.Tracer' that could not be found` while wiring `RemoteGuardrailClient`, confirming this is a **pre-existing gap in in-flight (uncommitted) tracing-propagation code**, unrelated to Docker, the Java/Spring AI bump, or the R2DBC fix above — `micrometer-tracing-bridge-otel` resolves correctly on the classpath, but no `Tracer` bean is produced anywhere in the codebase. Not fixed here since it's part of someone else's in-progress tracing work, outside this verification's scope.
-- **Heads up if you re-run `LlmGatewayIntegrationTest` directly:** without the guardrails sidecar running (`docker compose up -d guardrails`), it doesn't fail fast — `RemoteGuardrailClient`'s `WebClient` call has no configured timeout, so context startup can hang rather than error. Run `mvn test -Dtest='!LlmGatewayIntegrationTest'` for a quick unit-test-only pass, or start the sidecar first.
+- `LlmGatewayIntegrationTest` needs a Docker daemon (Testcontainers Postgres and Redis). For a quick unit-only pass: `mvn test -Dtest='!LlmGatewayIntegrationTest'`.
+- The R2DBC service connection needs the Testcontainers R2DBC module (`testcontainers-r2dbc`) on the test classpath, not only the JDBC `testcontainers-postgresql`; without it the context fails with `NoClassDefFoundError: org/testcontainers/r2dbc/R2DBCDatabaseContainer`.
 
 </ul>
 
