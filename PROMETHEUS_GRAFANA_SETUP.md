@@ -167,14 +167,14 @@ If you prefer importing by hand (e.g. into a different Grafana):
 
 ### <span style="color:hsl(150,80%,58%)">What the dashboard shows</span>
 
+- **JVM & System** — memory, CPU, threads.
+- **Latency & REST API Turnaround** — p95/avg turnaround **per REST endpoint**,
+  `@Timed` gateway execution time, per-provider call latency.
 - **Overview** — total calls, call rate, error rate, cache-hit ratio, total tokens, rejections.
 - **Per-Provider Routing** — calls per provider, distribution donut, success/error
   outcomes, total per provider (answers *“how many LLM calls go to each provider”*).
-- **Latency & REST API Turnaround** — p95/avg turnaround **per REST endpoint**,
-  `@Timed` gateway execution time, per-provider call latency.
 - **Tokens & Cost** — token usage rate and totals by provider/type.
 - **Errors & Resilience** — errors by type, circuit-breaker state.
-- **JVM & System** — memory, CPU, threads.
 
 Use the **Provider** and **Application** template variables at the top to filter.
 
