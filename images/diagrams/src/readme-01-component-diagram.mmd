@@ -1,0 +1,55 @@
+flowchart TB
+    Client["Client application<br/>(Authorization: Bearer JWT)"]
+
+    subgraph GW["LLM Gateway — llm-gateway-core (Spring WebFlux, port 8080)"]
+        direction TB
+        Security["Spring Security WebFlux<br/>OAuth2 Resource Server (Keycloak JWT)"]
+        Handler["LlmHandler / LlmStreamHandler"]
+        Facade["LlmGatewayFacade"]
+
+        subgraph Chain["Inbound Guardrail Chain (Chain of Responsibility)"]
+            direction TB
+            Step100["Step 100<br/>PromptSanitizationStep<br/>(injection block + strip + normalise)"]
+            Step200["Step 200<br/>SensitiveDataRedactionStep<br/>(PII / secret masking)"]
+            Step300["Step 300<br/>RemoteGuardrailStep<br/>(sidecar REST call)"]
+            Step100 -->|"5"| Step200 -->|"6"| Step300
+        end
+
+        CacheCheck{"PromptCacheService<br/>exact SHA-256 key hit?"}
+        SemCache["SemanticPromptCache<br/>cosine-similarity fallback<br/>(only if enabled)"]
+        Registry["LlmProviderRegistry<br/>(Strategy + Factory)"]
+        Advisors["Spring AI advisor chain<br/>(ToxicityFilter, PiiRedaction,<br/>TopicFilter, Metrics, ChatMemory,<br/>Logger, ResponseFormat, Hallucination)"]
+        Metrics["LlmMetricsService<br/>(Micrometer counters / timers)"]
+    end
+
+    Sidecar["Guardrails sidecar<br/>(FastAPI + LangServe, :8000)"]
+    Redis[("Redis<br/>prompt cache + chat memory<br/>+ semantic embedding index")]
+    Postgres[("PostgreSQL<br/>request_log audit table")]
+
+    subgraph Providers["Upstream LLM providers"]
+        direction LR
+        OpenAI["OpenAI"]
+        Anthropic["Anthropic Claude"]
+        Ollama["Ollama"]
+        Google["Google Gemini"]
+        Cohere["Cohere"]
+        HF["HuggingFace"]
+    end
+
+    OpenRouter["llm-openrouter module<br/>(port 8085) → OpenRouter<br/>(vendor-prefixed multi-model router)"]
+
+    Client -->|"1. HTTPS"| Security -->|"2"| Handler -->|"3"| Facade
+    Facade -->|"4"| Chain
+    Step300 -.->|"7. REST POST /guardrails/invoke"| Sidecar
+    Chain -->|"8"| CacheCheck
+    CacheCheck -->|"10. miss"| SemCache
+    SemCache -.->|"11. embed + compare"| Redis
+    CacheCheck <-.->|"9. exact key lookup"| Redis
+    CacheCheck -->|"10. hit"| Facade
+    CacheCheck -->|"12. miss"| Registry
+    Registry -->|"13"| Advisors -->|"14"| Providers
+    Facade -->|"16"| Metrics
+    Facade -->|"16"| Postgres
+    Facade -->|"15. cache the response"| Redis
+    Client -.->|"optionally targets"| OpenRouter
+    OpenRouter --> OpenRouterAPI["OpenRouter API<br/>(openrouter.ai)"]

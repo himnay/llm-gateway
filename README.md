@@ -159,63 +159,7 @@ in `cache/`, `guardrail/`, and `observability/` below is what actually pays for 
 
 ### <span style="color:hsl(192,80%,58%)">Component diagram</span>
 
-```mermaid
-flowchart TB
-    Client["Client application\n(Authorization: Bearer JWT)"]
-
-    subgraph GW["LLM Gateway — llm-gateway-core (Spring WebFlux, port 8080)"]
-        direction TB
-        Security["Spring Security WebFlux\nOAuth2 Resource Server (Keycloak JWT)"]
-        Handler["LlmHandler / LlmStreamHandler"]
-        Facade["LlmGatewayFacade"]
-
-        subgraph Chain["Inbound Guardrail Chain (Chain of Responsibility)"]
-            direction TB
-            Step100["Step 100\nPromptSanitizationStep\n(injection block + strip + normalise)"]
-            Step200["Step 200\nSensitiveDataRedactionStep\n(PII / secret masking)"]
-            Step300["Step 300\nRemoteGuardrailStep\n(sidecar REST call)"]
-            Step100 --> Step200 --> Step300
-        end
-
-        CacheCheck{"PromptCacheService\nexact SHA-256 key hit?"}
-        SemCache["SemanticPromptCache\ncosine-similarity fallback\n(only if enabled)"]
-        Registry["LlmProviderRegistry\n(Strategy + Factory)"]
-        Advisors["Spring AI advisor chain\n(ToxicityFilter, PiiRedaction,\nTopicFilter, Metrics, ChatMemory,\nLogger, ResponseFormat, Hallucination)"]
-        Metrics["LlmMetricsService\n(Micrometer counters / timers)"]
-    end
-
-    Sidecar["Guardrails sidecar\n(FastAPI + LangServe, :8000)"]
-    Redis[("Redis\nprompt cache + chat memory\n+ semantic embedding index")]
-    Postgres[("PostgreSQL\nrequest_log audit table")]
-
-    subgraph Providers["Upstream LLM providers"]
-        direction LR
-        OpenAI["OpenAI"]
-        Anthropic["Anthropic Claude"]
-        Ollama["Ollama"]
-        Google["Google Gemini"]
-        Cohere["Cohere"]
-        HF["HuggingFace"]
-    end
-
-    OpenRouter["llm-openrouter module\n(port 8085) → OpenRouter\n(vendor-prefixed multi-model router)"]
-
-    Client -->|HTTPS| Security --> Handler --> Facade
-    Facade --> Chain
-    Step300 -.REST POST /guardrails/invoke.-> Sidecar
-    Chain --> CacheCheck
-    CacheCheck -- miss --> SemCache
-    SemCache -.embed + compare.-> Redis
-    CacheCheck <-.->|exact key lookup| Redis
-    CacheCheck -- hit --> Facade
-    CacheCheck -- miss --> Registry
-    Registry --> Advisors --> Providers
-    Facade --> Metrics
-    Facade --> Postgres
-    Facade -->|cache the response| Redis
-    Client -.->|optionally targets| OpenRouter
-    OpenRouter --> OpenRouterAPI["OpenRouter API\n(openrouter.ai)"]
-```
+<img src="images/diagrams/readme-01-component-diagram.jpg" width="1000" alt="Component diagram">
 
 ### <span style="color:hsl(329,80%,58%)">Sequence diagram — one representative `/query` request</span>
 
@@ -223,78 +167,7 @@ The diagram below traces a single `POST /llm/v1/query` call end-to-end, showing 
 chain's fixed execution order (100 → 200 → 300) and the two places the request can short-circuit:
 a guardrail rejection, or a cache hit that skips the upstream provider entirely.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Client
-    participant Handler as LlmHandler
-    participant Facade as LlmGatewayFacade
-    participant S100 as PromptSanitizationStep (100)
-    participant S200 as SensitiveDataRedactionStep (200)
-    participant S300 as RemoteGuardrailStep (300)
-    participant Sidecar as Guardrails sidecar
-    participant Cache as PromptCacheService
-    participant SemCache as SemanticPromptCache
-    participant Redis
-    participant Provider as LlmServiceProvider (e.g. OpenAI)
-    participant Metrics as LlmMetricsService
-
-    Client->>Handler: POST /llm/v1/query {prompt, provider}
-    Handler->>Facade: execute(request)
-
-    Facade->>S100: apply(context)
-    alt injection pattern matched, block-on-violation=true
-        S100-->>Facade: throw PromptValidationException
-        Facade-->>Client: 400 + violations (request stops here)
-    else clean or strip-only
-        S100-->>Facade: prompt (sanitized), warnings[]
-    end
-
-    Facade->>S200: apply(context)
-    S200-->>Facade: prompt with PII/secrets replaced by [EMAIL]/[API_KEY]/...
-    Metrics->>Metrics: recordSensitiveDataRedaction(provider, "inbound", types)
-
-    Facade->>S300: apply(context)
-    S300->>Sidecar: POST /guardrails/invoke {text, stage:"input"}
-    alt sidecar rejects
-        Sidecar-->>S300: {passed:false, violations}
-        S300-->>Facade: throw PromptValidationException
-        Facade-->>Client: 400 + violations (request stops here)
-    else sidecar passes (or fails open on timeout/circuit-open)
-        Sidecar-->>S300: {passed:true, sanitized_text?}
-        S300-->>Facade: prompt (possibly further sanitized)
-    end
-
-    Facade->>Cache: get(provider, request)
-    Cache->>Redis: GET llm:cache:{provider}:{model}:{sha256(prompt|sysPrompt|assistant|vars)}
-    alt exact cache hit
-        Redis-->>Cache: cached LlmResponse JSON
-        Cache-->>Facade: LlmResponse (cache_hit=true)
-    else exact miss
-        Redis-->>Cache: nil
-        Cache->>SemCache: findSimilarKey(provider, model, prompt)
-        SemCache->>SemCache: embed(prompt) via EmbeddingModel
-        SemCache->>Redis: HGETALL llm:cache:sem:{provider}:{model}:vec
-        alt cosine similarity >= threshold (default 0.95)
-            SemCache-->>Cache: bestKey
-            Cache->>Redis: GET bestKey
-            Redis-->>Cache: cached LlmResponse JSON
-            Cache-->>Facade: LlmResponse (semantic hit)
-        else no entry clears the threshold
-            SemCache-->>Cache: empty
-            Cache-->>Facade: empty (true miss)
-            Facade->>Provider: call ChatClient / REST provider
-            Provider-->>Facade: LlmResponse
-            Facade->>Cache: put(provider, request, response)
-            Cache->>Redis: SET llm:cache:{...} (TTL 60m)
-            Cache->>SemCache: register(provider, model, prompt, exactKey)
-            SemCache->>Redis: HSET vec-hash + ZADD lru-zset (TTL 120m)
-        end
-    end
-
-    Facade->>Metrics: recordRequest / recordLatency / recordTokenUsage
-    Facade-->>Client: 200 LlmResponse {content, cache_hit, latency_ms, ...}
-```
+<img src="images/diagrams/readme-02-sequence-diagram-one-representative-query.jpg" width="1000" alt="Sequence diagram — one representative /query request">
 
 ### <span style="color:hsl(107,80%,58%)">Two-tier prompt cache: exact-match + semantic similarity</span>
 
