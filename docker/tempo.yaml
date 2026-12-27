@@ -12,10 +12,10 @@ storage:
   trace:
     backend: local
     local:
-      path: /tmp/tempo/blocks
+      path: /var/tempo/blocks
     wal:
-      path: /tmp/tempo/wal
+      path: /var/tempo/wal
 
-compactor:
+backend_worker:   # Tempo 3; it was called compactor before
   compaction:
-    block_retention: 48h
+    block_retention: 24h

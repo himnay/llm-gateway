@@ -521,7 +521,8 @@ export ANTHROPIC_API_KEY=sk-ant-...
 ### <span style="color:hsl(42,80%,58%)">2. Start dependencies with Docker Compose</span>
 
 ```bash
-docker compose up -d postgres redis guardrails keycloak
+docker compose -f docker-compose.postgres.yml up -d --wait
+docker compose up -d redis guardrails keycloak
 ```
 
 The `guardrails` service is built locally from `guardrails-service/` (base image:
@@ -576,14 +577,17 @@ curl -X POST http://localhost:8080/llm/v1/query \
 <a id="docker-compose"></a>
 ## <span style="color:hsl(94,80%,58%)">8. 🐳 <a name="h-08-docker-compose"><img src="images/icons/heading/README/08-docker-compose.svg" height="36" align="middle" alt="Docker Compose"></a></span>
 
-`docker-compose.yml` includes all infrastructure services:
+`docker-compose.yml` includes all infrastructure services except PostgreSQL. All my projects share that one, so it has its own file:
 
 ```bash
-# Start everything
+# PostgreSQL, first: pgAdmin joins its network
+docker compose -f docker-compose.postgres.yml up -d --wait
+
+# Everything else
 docker compose up -d
 
 # Start only infrastructure (run the gateway from IDE/Maven)
-docker compose up -d postgres redis guardrails
+docker compose up -d redis guardrails
 
 # Observability stack
 docker compose up -d prometheus grafana tempo
@@ -2072,7 +2076,7 @@ LLM Gateway  →  OTLP/HTTP :4318  →  Tempo :3200  →  Grafana (flame graph /
 
 **What it is:** A tool for defining and running multi-container Docker applications from a single YAML file.
 
-**How it's used here:** `docker-compose.yml` defines all 9 services as a local development stack. Services reference each other by name (e.g. the gateway connects to `postgres:5432`, pgAdmin connects to `postgres`). Healthchecks on Postgres and Redis ensure dependent services only start when their dependency is truly ready.
+**How it's used here:** `docker-compose.yml` defines 8 services as a local development stack. Services reference each other by name (e.g. the gateway connects to `postgres:5432`, pgAdmin connects to `postgres`). PostgreSQL has its own file, `docker-compose.postgres.yml`, because all my projects share it.
 
 
 <a id="changelog--runtime-migration-notes"></a>

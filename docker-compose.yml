@@ -34,24 +34,9 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
-  postgres:
-    image: postgres:19
-    container_name: llm-postgres
-    environment:
-      POSTGRES_DB: postgres
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin -d postgres"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+
   pgadmin: # http://localhost:5050 — login: admin@llm-gateway.com / admin
+    networks: [default, shared-postgres]
     image: dpage/pgadmin4:latest
     container_name: llm-pgadmin
     environment:
@@ -63,9 +48,6 @@ services:
       - "5050:80"
     volumes:
       - pgadmin_data:/var/lib/pgadmin
-    depends_on:
-      postgres:
-        condition: service_healthy
     restart: unless-stopped
   redis:
     image: redis:latest
@@ -107,9 +89,9 @@ services:
       - "4318:4318"   # OTLP HTTP  ← app sends traces here
     volumes:
       - ./observability/tempo.yml:/etc/tempo.yml:ro
-      - tempo-data:/tmp/tempo
+      - tempo-data:/var/tempo
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:3200/ready || exit 1"]
+      test: ["CMD", "/tempo", "-health"]   # the image has no shell
       interval: 15s
       timeout: 5s
       retries: 5
@@ -120,11 +102,7 @@ services:
     ports:
       - "3100:3100"
     command: -config.file=/etc/loki/local-config.yaml
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:3100/ready || exit 1"]
-      interval: 15s
-      timeout: 5s
-      retries: 5
+    # no healthcheck: the image has neither a shell nor a check command
   prometheus:
     image: prom/prometheus:latest
     container_name: llm-prometheus
@@ -161,9 +139,13 @@ services:
       - loki
 
 volumes:
-  postgres_data:
   redis_data:
   redisinsight_data:
   pgadmin_data:
   grafana-data:
   tempo-data:
+
+networks:
+  # created by docker-compose.postgres.yml, which has to run first
+  shared-postgres:
+    external: true

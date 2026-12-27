@@ -47,6 +47,8 @@ spring:
     url: r2dbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:postgres}
     username: ${POSTGRES_USER:admin}
     password: ${POSTGRES_PASSWORD:admin}
+    properties:
+      schema: llm_gateway   # own schema: other projects use the same database
     pool:
       initial-size: 1
       max-size: 10
@@ -58,6 +60,7 @@ spring:
     username: ${POSTGRES_USER:admin}
     password: ${POSTGRES_PASSWORD:admin}
   flyway:
+    default-schema: llm_gateway   # Flyway creates it at the first start
     enabled: true
     url: ${spring.datasource.url}
     user: ${spring.datasource.username}
