@@ -36,7 +36,6 @@ services:
       retries: 5
 
   pgadmin: # http://localhost:5050 — login: admin@llm-gateway.com / admin
-    networks: [default, shared-postgres]
     image: dpage/pgadmin4:latest
     container_name: llm-pgadmin
     environment:
@@ -144,8 +143,3 @@ volumes:
   pgadmin_data:
   grafana-data:
   tempo-data:
-
-networks:
-  # created by docker-compose.postgres.yml, which has to run first
-  shared-postgres:
-    external: true

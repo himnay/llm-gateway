@@ -107,11 +107,10 @@ sum by (provider) (rate(llm_tokens_total{type="total"}[5m]))
 ## <span style="color:hsl(45,80%,50%)">3. <a name="h-03-run-the-stack"><img src="images/icons/heading/PROMETHEUS_GRAFANA_SETUP/03-run-the-stack.svg" height="36" align="middle" alt="Run the stack"></a></span>
 
 Everything (Redis, Prometheus, Grafana, Tempo, Loki) is defined in
-`docker-compose.yml`, and PostgreSQL in `docker-compose.postgres.yml`.
+`docker-compose.yml`, and PostgreSQL is installed on the machine itself.
 
 ```bash
 # 1. Start the observability + data stack
-docker compose -f docker-compose.postgres.yml up -d --wait
 docker compose up -d prometheus grafana redis
 
 # 2. Start the gateway (from the repo root)

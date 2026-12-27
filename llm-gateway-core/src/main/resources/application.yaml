@@ -117,7 +117,7 @@ management:
       group:
         # /actuator/health/readiness — ready to accept traffic (k8s readinessProbe)
         readiness:
-          include: readinessState,redis,r2dbc,db
+          include: readinessState,redis,r2dbc
         # /actuator/health/liveness — process is alive (k8s livenessProbe)
         liveness:
           include: livenessState

@@ -257,7 +257,7 @@ Responsibility*, implemented in `guardrail/chain/`:
 
 The three steps that make up the chain today:
 
-<img src="images/tables/README/the-three-steps-that-make-up-the-chain-today.webp" width="780" alt="Table: The three steps that make up the chain today (100, 200, 300)">
+<img src="images/tables/README/the-three-steps-that-make-up-the-chain-today.webp" width="1001" alt="Table: The three steps that make up the chain today (100, 200, 300)">
 
 <details><summary>Table as text (to search, copy and use the links)</summary>
 
@@ -440,7 +440,7 @@ removes real coupling, not for its own sake:
 | LLM Providers   | OpenAI, Anthropic Claude, Ollama, Google Gemini, Cohere, HuggingFace |
 | Guardrails      | In-process chain + LangChain/FastAPI sidecar (REST, Docker)          |
 | Cache + Memory  | Redis (Spring Data Redis / Lettuce)                                  |
-| Database        | PostgreSQL 18 (R2DBC reactive + JDBC for Flyway)                     |
+| Database        | PostgreSQL 19 (R2DBC reactive + JDBC for Flyway)                     |
 | Migrations      | Flyway                                                               |
 | Resilience      | Resilience4j (Circuit Breaker, Retry, Rate Limiter)                  |
 | Observability   | Micrometer + OTEL, Prometheus, Grafana Tempo                         |
@@ -520,8 +520,9 @@ export ANTHROPIC_API_KEY=sk-ant-...
 
 ### <span style="color:hsl(42,80%,58%)">2. Start dependencies with Docker Compose</span>
 
+The database is the PostgreSQL 19 installed on the machine itself: `localhost:5432`, database `postgres`, user and password `admin`. All my projects share it, each with its own schema. On a new machine, [install PostgreSQL](https://www.postgresql.org/download/) and create the user with `sudo -u postgres psql -c "create role admin superuser login password 'admin'"`.
+
 ```bash
-docker compose -f docker-compose.postgres.yml up -d --wait
 docker compose up -d redis guardrails keycloak
 ```
 
@@ -577,13 +578,10 @@ curl -X POST http://localhost:8080/llm/v1/query \
 <a id="docker-compose"></a>
 ## <span style="color:hsl(94,80%,58%)">8. 🐳 <a name="h-08-docker-compose"><img src="images/icons/heading/README/08-docker-compose.svg" height="36" align="middle" alt="Docker Compose"></a></span>
 
-`docker-compose.yml` includes all infrastructure services except PostgreSQL. All my projects share that one, so it has its own file:
+`docker-compose.yml` includes all infrastructure services except PostgreSQL. That one is installed on the machine itself:
 
 ```bash
-# PostgreSQL, first: pgAdmin joins its network
-docker compose -f docker-compose.postgres.yml up -d --wait
-
-# Everything else
+# Everything
 docker compose up -d
 
 # Start only infrastructure (run the gateway from IDE/Maven)
@@ -601,7 +599,6 @@ docker compose up -d prometheus grafana tempo
 | Service            | Port | Purpose                                                                                      |
 |--------------------|------|----------------------------------------------------------------------------------------------|
 | Guardrails sidecar | 8000 | LangServe guardrails API (`POST /guardrails/invoke`, playground at `/guardrails/playground`) |
-| PostgreSQL         | 5432 | API key registry                                                                             |
 | Redis              | 6379 | Prompt cache + chat memory                                                                   |
 | Prometheus         | 9090 | Metrics                                                                                      |
 | Grafana            | 3000 | Dashboards (admin/admin)                                                                     |
@@ -870,7 +867,7 @@ Every request creates an OTEL span `llm.request`. Trace and span IDs appear in e
 
 `HallucinationMonitorAdvisor` is advisor step ⑧ in the Spring AI chain. It scores the model's response for uncertainty signals (hedging phrases, contradictions, vague references) and records the score as a Micrometer gauge. Behavior is controlled by two properties:
 
-<img src="images/tables/README/hallucinationmonitoradvisor.webp" width="700" alt="Table: HallucinationMonitorAdvisor (HALLUCINATION_THRESHOLD, HALLUCINATION_BLOCK, INJECTION_GUARD_ENABLED)">
+<img src="images/tables/README/hallucinationmonitoradvisor.webp" width="860" alt="Table: HallucinationMonitorAdvisor (HALLUCINATION_THRESHOLD, HALLUCINATION_BLOCK, INJECTION_GUARD_ENABLED)">
 
 <details><summary>Table as text (to search, copy and use the links)</summary>
 
@@ -917,7 +914,7 @@ llm:
 | Endpoint                            | Description                                        |
 |-------------------------------------|----------------------------------------------------|
 | `/llm/v1/actuator/health`           | Spring Boot health (includes Redis probe)          |
-| `/llm/v1/actuator/health/readiness` | k8s `readinessProbe` — Redis + R2DBC + DB included |
+| `/llm/v1/actuator/health/readiness` | k8s `readinessProbe` — Redis + R2DBC included |
 | `/llm/v1/actuator/health/liveness`  | k8s `livenessProbe` — process liveness only        |
 | `/llm/v1/actuator/metrics`          | Browse individual metrics (JSON)                   |
 | `/llm/v1/actuator/prometheus`       | Prometheus scrape                                  |
@@ -1541,7 +1538,7 @@ depends on the sidecar.
 
 Runtime feature flags under `app.features.*` allow individual gateway capabilities to be toggled without a code change or redeployment. Each flag has a matching environment variable.
 
-<img src="images/tables/README/feature-flags.webp" width="700" alt="Table: Feature Flags (app.features.failover-enabled, app.features.streaming-enabled, app.features.embedding-enabled, app.features.structured-output-enabled, app.features.audit-log-enabled, …)">
+<img src="images/tables/README/feature-flags.webp" width="860" alt="Table: Feature Flags (app.features.failover-enabled, app.features.streaming-enabled, app.features.embedding-enabled, app.features.structured-output-enabled, app.features.audit-log-enabled, …)">
 
 <details><summary>Table as text (to search, copy and use the links)</summary>
 
@@ -1898,7 +1895,7 @@ HTTP request → WebFlux router → LlmHandler → boundedElastic scheduler
 
 ---
 
-### <span style="color:hsl(222,80%,58%)">PostgreSQL 18</span>
+### <span style="color:hsl(222,80%,58%)">PostgreSQL 19</span>
 
 **What it is:** A relational database.
 
@@ -1913,10 +1910,10 @@ HTTP request → WebFlux router → LlmHandler → boundedElastic scheduler
 **How it's used here:** Runs at **http://localhost:5050** in Docker desktop mode (no login required). Use it to browse the `postgres` database, inspect the `request_log` audit table, run ad-hoc SQL, and monitor query activity during development.
 
 ```
-Browser → pgAdmin :5050 → postgres :5432 (service name inside Docker network)
+Browser → pgAdmin :5050 → host.docker.internal:5432 (the PostgreSQL of the machine)
 ```
 
-To connect: Register Server → Host: `postgres`, Port: `5432`, DB: `postgres`, User/Pass: `admin`.
+To connect: Register Server → Host: `host.docker.internal`, Port: `5432`, DB: `postgres`, User/Pass: `admin`.
 
 ---
 
@@ -2076,7 +2073,7 @@ LLM Gateway  →  OTLP/HTTP :4318  →  Tempo :3200  →  Grafana (flame graph /
 
 **What it is:** A tool for defining and running multi-container Docker applications from a single YAML file.
 
-**How it's used here:** `docker-compose.yml` defines 8 services as a local development stack. Services reference each other by name (e.g. the gateway connects to `postgres:5432`, pgAdmin connects to `postgres`). PostgreSQL has its own file, `docker-compose.postgres.yml`, because all my projects share it.
+**How it's used here:** `docker-compose.yml` defines 8 services as a local development stack. Services reference each other by name (e.g. Prometheus, Grafana and Redis). PostgreSQL is installed on the machine itself, and pgAdmin reaches it as `host.docker.internal`.
 
 
 <a id="changelog--runtime-migration-notes"></a>
@@ -2142,7 +2139,7 @@ A Spring AI 2.0 alignment review plus a best-practices pass:
 | 3   | **API versioning**       | Base path changed from `/llm` to `/llm/v1` (`spring.webflux.base-path`) so a future breaking v2 can coexist.                                                                                                                                                                                                            |
 | 4   | **Security**             | `gateway.cors.allowed-origins` was defined in config but never wired to anything — added a `CorsConfigurationSource` bean so it actually takes effect.                                                                                                                                                                  |
 | 5   | **Docs**                 | Functional routes (`LlmRouterConfig`) are now annotated with springdoc `@RouterOperation`/`@Operation`, so Swagger UI shows real summaries/descriptions/schemas instead of a bare skeleton.                                                                                                                             |
-| 6   | **Observability**        | Added k8s-style actuator health groups — `/actuator/health/readiness` (Redis + R2DBC + DB) and `/actuator/health/liveness`.                                                                                                                                                                                             |
+| 6   | **Observability**        | Added k8s-style actuator health groups — `/actuator/health/readiness` (Redis + R2DBC) and `/actuator/health/liveness`.                                                                                                                                                                                             |
 | 7   | **Containerization**     | Added a multi-stage `Dockerfile` (non-root user, `HEALTHCHECK`) and `.dockerignore` for the main app — previously only the guardrails sidecar had one.                                                                                                                                                                  |
 | 8   | **Security tooling**     | Added OWASP `dependency-check-maven`, opt-in via `mvn -P security-scan verify` (kept out of the default build — needs network/NVD access).                                                                                                                                                                              |
 | 9   | **Code quality**         | Added Spotless + Google Java Format, checked on every `mvn verify`.                                                                                                                                                                                                                                                     |
