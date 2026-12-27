@@ -19,12 +19,19 @@ The gateway uses **Spring Boot Actuator + Micrometer** with the Prometheus regis
 (`micrometer-registry-prometheus`). The following endpoints are exposed (see
 `application.yaml` → `management.endpoints.web.exposure.include`):
 
+<img src="images/tables/PROMETHEUS_GRAFANA_SETUP/what-the-app-exposes.webp" width="700" alt="Table: What the app exposes (/llm/v1/actuator/health, /llm/v1/actuator/metrics, /llm/v1/actuator/prometheus, /llm/v1/actuator/circuitbreakers)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: What the app exposes -->
 | Endpoint                           | Purpose                                              |
 |------------------------------------|------------------------------------------------------|
 | `/llm/v1/actuator/health`          | Liveness/readiness + component health (redis, r2dbc) |
 | `/llm/v1/actuator/metrics`         | Browse individual metrics (JSON)                     |
 | `/llm/v1/actuator/prometheus`      | **Prometheus scrape endpoint** (text exposition)     |
 | `/llm/v1/actuator/circuitbreakers` | Resilience4j circuit-breaker state                   |
+
+</details>
 
 > **Important — the `/llm/v1` prefix.** The app sets `spring.webflux.base-path: /llm/v1`,
 > so the actuator endpoints live under `/llm/v1/actuator/...`, **not** `/actuator/...`.
@@ -61,6 +68,11 @@ These are emitted by `LlmMetricsService` and the `@Timed` annotation on the gate
 facade. Use them to see **how many LLM calls go to each provider**, token usage, and
 turnaround time.
 
+<img src="images/tables/PROMETHEUS_GRAFANA_SETUP/custom-metrics-reference.webp" width="860" alt="Table: Custom metrics reference (llm_provider_calls_total, llm_requests_total, llm_requests_errors_total, llm_requests_rejected_total, llm_request_latency_seconds, llm_tokens_total, llm_prompt_length_chars, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Custom metrics reference -->
 | Metric (Prometheus name)        | Type             | Key labels                     | Meaning                                                          |
 |---------------------------------|------------------|--------------------------------|------------------------------------------------------------------|
 | `llm_provider_calls_total`      | counter          | `provider`, `model`, `outcome` | **Calls routed to each provider** (success/error)                |
@@ -72,6 +84,8 @@ turnaround time.
 | `llm_prompt_length_chars`       | summary          | `provider`                     | Prompt size distribution                                         |
 | `llm_gateway_execution_seconds` | timer (`@Timed`) | `operation`                    | **Gateway turnaround time** (execute / failover / auto-failover) |
 | `http_server_requests_seconds`  | timer (built-in) | `uri`, `method`, `status`      | **REST API turnaround time per endpoint**                        |
+
+</details>
 
 Example PromQL:
 
@@ -183,6 +197,11 @@ Use the **Provider** and **Application** template variables at the top to filter
 <a id="6-troubleshooting"></a>
 ## <span style="color:hsl(288,80%,58%)">6. <a name="h-06-troubleshooting"><img src="images/icons/heading/PROMETHEUS_GRAFANA_SETUP/06-troubleshooting.svg" height="36" align="middle" alt="Troubleshooting"></a></span>
 
+<img src="images/tables/PROMETHEUS_GRAFANA_SETUP/troubleshooting.webp" width="700" alt="Table: Troubleshooting (Prometheus target DOWN, Target DOWN on Linux, No llm_* metrics, p95 panels empty, Dashboard shows “No data”, Grafana dashboard missing)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Troubleshooting -->
 | Symptom                   | Cause / Fix                                                                                                                 |
 |---------------------------|-----------------------------------------------------------------------------------------------------------------------------|
 | Prometheus target DOWN    | Wrong path — must be `/llm/v1/actuator/prometheus`. Confirm the app is on `:8080`.                                          |
@@ -191,3 +210,5 @@ Use the **Provider** and **Application** template variables at the top to filter
 | p95 panels empty          | Histogram buckets need `percentiles-histogram` (already set) **and** at least one request to populate buckets.              |
 | Dashboard shows “No data” | Check the **Application** variable equals `llm-gateway` and the time range covers recent traffic.                           |
 | Grafana dashboard missing | Ensure `./observability/grafana/dashboards` is mounted to `/etc/dashboards` (see `docker-compose.yml`).                     |
+
+</details>
